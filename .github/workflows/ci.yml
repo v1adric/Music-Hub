@@ -39,7 +39,7 @@ jobs:
       packages: write
     steps:
       - uses: actions/checkout@v4
-      - uses: docker/setup-buildx-action@v3
+      - uses: docker/setup-buildx-action@v4
       # В pull request образ только собираем (проверка Dockerfile), в GHCR не публикуем
       - name: Log in to GHCR
         if: github.event_name != 'pull_request'
