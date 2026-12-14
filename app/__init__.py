@@ -1,0 +1,1 @@
+# Делает папку app Python-пакетом: теперь работает `from app.downloader import ...`

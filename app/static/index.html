@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Music Hub</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff; --fg: #1a1a1a; --muted: #6b7280; --card: #f3f4f6; --border: #e5e7eb;
+    --accent: #2563eb; --ok: #16a34a; --bad: #dc2626; --run: #d97706;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121214; --fg: #eeeeee; --muted: #9ca3af; --card: #1c1c20; --border: #2a2a30;
+      --accent: #60a5fa; --ok: #4ade80; --bad: #f87171; --run: #fbbf24;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.5 system-ui, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 24px 16px; }
+  h1 { font-size: 1.4rem; margin: 0 0 16px; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border);
+          background: var(--card); color: var(--fg); font: inherit; }
+  button { padding: 10px 16px; border: 0; border-radius: 8px; background: var(--accent); color: #fff;
+           font: inherit; cursor: pointer; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;
+  }
+  #error { color: var(--bad); min-height: 1.5em; margin: 8px 0 16px; font-size: .9rem; }
+  .job { background: var(--card); border: 1px solid var(--border); border-radius: 10px;
+         padding: 12px; margin-bottom: 10px; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .url { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .9rem; }
+  .badge { font-size: .75rem; padding: 2px 8px; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+  .queued { color: var(--muted); } .running { color: var(--run); }
+  .done { color: var(--ok); }      .failed { color: var(--bad); }
+  .log { margin-top: 6px; font: .75rem/1.4 ui-monospace, Consolas, monospace; color: var(--muted);
+         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .empty { color: var(--muted); text-align: center; padding: 24px 0; }
+</style>
+<script type="module" src="/app.js" defer></script>
+</head>
+<body>
+<main>
+  <h1>🎵 Music Hub</h1>
+  <form id="form">
+    <label for="url" class="sr-only">Ссылка на YouTube / YouTube Music</label>
+    <input id="url" type="url" placeholder="Ссылка на YouTube / YouTube Music" required>
+    <button type="submit">Скачать</button>
+  </form>
+  <div id="error"></div>
+  <div id="jobs"></div>
+</main>
+</body>
+</html>

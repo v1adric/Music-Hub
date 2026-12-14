@@ -1,0 +1,31 @@
+services:
+  hub:
+    build: .
+    container_name: music-hub
+    ports:
+      # 127.0.0.1: порт виден только с этого компьютера.
+      # У нашего веб-интерфейса нет авторизации, поэтому в локальную сеть его не открываем.
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - ./music:/music      # сюда hub пишет скачанную музыку
+      - ./data:/data        # архив скачанного (archive.txt) переживает пересборку образа
+    restart: unless-stopped
+
+  navidrome:
+    image: deluan/navidrome:latest
+    container_name: navidrome
+    ports:
+      - "127.0.0.1:4533:4533"
+    environment:
+      ND_LOGLEVEL: info
+      # Файловые события через bind mount Windows/WSL2 доходят ненадёжно,
+      # поэтому просим Navidrome сканировать библиотеку по расписанию
+      ND_SCANNER_SCHEDULE: "@every 1m"
+      ND_SCANNER_PURGEMISSING: "always"
+    volumes:
+      - ./music:/music:ro   # :ro, Navidrome только читает музыку
+      - navidrome-data:/data  # база, кэш и настройки Navidrome
+    restart: unless-stopped
+
+volumes:
+  navidrome-data:
