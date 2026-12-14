@@ -5,7 +5,8 @@ FROM python:3.12-slim
 ENV PYTHONUNBUFFERED=1 \
     PYTHONDONTWRITEBYTECODE=1 \
     MUSIC_DIR=/music \
-    DATA_DIR=/data
+    DATA_DIR=/data \
+    DB_PATH=/state/jobs.db
 
 # ffmpeg для yt-dlp; curl и unzip нужны только чтобы поставить Deno
 RUN apt-get update \
@@ -24,8 +25,8 @@ RUN arch="$(uname -m)" \
 
 # Непривилегированный пользователь; папки создаём заранее и отдаём ему
 RUN useradd --create-home --uid 1000 app \
-    && mkdir -p /app /music /data \
-    && chown app:app /app /music /data
+    && mkdir -p /app /music /data /state \
+    && chown app:app /app /music /data /state
 
 WORKDIR /app
 

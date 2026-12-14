@@ -9,6 +9,9 @@ services:
     volumes:
       - ./music:/music      # сюда hub пишет скачанную музыку
       - ./data:/data        # архив скачанного (archive.txt) переживает пересборку образа
+      # База задач SQLite лежит в именованном томе, а не в папке с Windows:
+      # SQLite плохо дружит с блокировками файлов на bind mount из Windows
+      - hub-state:/state
     restart: unless-stopped
 
   navidrome:
@@ -21,7 +24,6 @@ services:
       # Файловые события через bind mount Windows/WSL2 доходят ненадёжно,
       # поэтому просим Navidrome сканировать библиотеку по расписанию
       ND_SCANNER_SCHEDULE: "@every 1m"
-      ND_SCANNER_PURGEMISSING: "always"
     volumes:
       - ./music:/music:ro   # :ro, Navidrome только читает музыку
       - navidrome-data:/data  # база, кэш и настройки Navidrome
@@ -29,3 +31,4 @@ services:
 
 volumes:
   navidrome-data:
+  hub-state:
