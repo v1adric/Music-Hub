@@ -12,12 +12,13 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
 from app.jobs import JobManager
+from app.store import JobStore, default_db_path
 
 # Принимаем только ссылки на YouTube: ссылку присылает пользователь, ей нельзя верить.
 ALLOWED_HOSTS = {"youtube.com", "www.youtube.com", "music.youtube.com", "m.youtube.com", "youtu.be"}
 
 app = FastAPI(title="Music Hub")
-jobs = JobManager()
+jobs = JobManager(JobStore(default_db_path()))
 
 
 class DownloadRequest(BaseModel):
