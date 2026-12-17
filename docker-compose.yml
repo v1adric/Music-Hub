@@ -1,5 +1,8 @@
 services:
   hub:
+    # Образ из GHCR (собирает CI). Имя задаётся в .env, см. .env.example.
+    image: ${HUB_IMAGE:-ghcr.io/CHANGE-ME/music-hub:latest}
+    # Для разработки: `docker compose up --build` соберёт образ локально и подпишет тем же именем
     build: .
     container_name: music-hub
     ports:
