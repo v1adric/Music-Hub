@@ -159,7 +159,30 @@ tailscale serve status
 ```
  
 Addresses like `https://<pc-name>.<tailnet>.ts.net` open only from devices in your tailnet. For listening on Android, any Subsonic client works (for example Symfonium or Tempo).
- 
+
+## Monitoring
+
+The hub exposes Prometheus metrics at `/metrics`. Prometheus scrapes them every 15 seconds and keeps 30 days of history; Grafana comes with a provisioned **Music Hub** dashboard (folder *Music Hub*).
+
+| Metric | Type | Meaning |
+|---|---|---|
+| `musichub_jobs_submitted_total` | counter | jobs accepted into the queue |
+| `musichub_jobs_finished_total{status}` | counter | finished jobs, `done` or `failed` |
+| `musichub_job_duration_seconds{status}` | histogram | how long downloads take |
+| `musichub_jobs_active{state}` | gauge | jobs currently `queued` or `running` |
+| `musichub_urls_rejected_total` | counter | links rejected by validation |
+| `musichub_http_requests_total{method,path,status}` | counter | HTTP requests (path is the route template) |
+| `musichub_http_request_duration_seconds{method,path}` | histogram | HTTP latency |
+
+Example queries to try in Prometheus (`http://127.0.0.1:9090/`):
+
+```promql
+sum by (status) (increase(musichub_jobs_finished_total[1h]))
+histogram_quantile(0.95, sum by (le) (rate(musichub_job_duration_seconds_bucket[1h])))
+```
+
+Notes: the Grafana admin password is only applied the first time Grafana creates its database; to change it later, use Grafana's UI or `grafana cli admin reset-admin-password`. `/metrics` is reachable on the hub port, so keep that port private (it is bound to `127.0.0.1` and published only inside the tailnet).
+
 ## CI/CD
  
 The pipeline is defined in `.github/workflows/ci.yml` (GitHub Actions):
