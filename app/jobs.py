@@ -5,11 +5,13 @@
 import queue
 import sqlite3
 import threading
+import time
 import uuid
 from collections import deque
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
+from app import metrics
 from app.downloader import download
 from app.store import JobStore
 
@@ -90,11 +92,17 @@ class JobManager:
             self._jobs[job.id] = job
         self._persist(job)
         self._queue.put(job.id)
+        metrics.JOBS_SUBMITTED.inc()
         return job
 
     def get(self, job_id: str) -> Job | None:
         with self._lock:
             return self._jobs.get(job_id)
+
+    def count(self, status: str) -> int:
+        """Сколько задач сейчас в этом статусе (для метрик)."""
+        with self._lock:
+            return sum(1 for job in self._jobs.values() if job.status == status)
 
     def list(self) -> list[Job]:
         with self._lock:
@@ -106,12 +114,17 @@ class JobManager:
             job = self._jobs[job_id]
             job.status = "running"
             self._persist(job)
+            started = time.monotonic()
+            status = "failed"
             try:
                 job.returncode = download(job.url, on_line=job.log.append)
-                job.status = "done" if job.returncode == 0 else "failed"
+                status = "done" if job.returncode == 0 else "failed"
             except Exception as exc:  # воркер не должен умирать из-за одной плохой задачи
                 job.log.append(f"ERROR: {exc}")
-                job.status = "failed"
             finally:
+                # Метрики пишем до смены статуса: кто увидел "done", увидит и счётчик
+                metrics.JOB_DURATION.labels(status=status).observe(time.monotonic() - started)
+                metrics.JOBS_FINISHED.labels(status=status).inc()
+                job.status = status
                 self._persist(job)
                 self._queue.task_done()
