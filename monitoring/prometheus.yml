@@ -1,0 +1,12 @@
+global:
+  scrape_interval: 15s   # как часто Prometheus сам заходит за метриками (модель pull)
+
+scrape_configs:
+  - job_name: music-hub
+    metrics_path: /metrics
+    static_configs:
+      - targets: ["hub:8000"]   # имя сервиса из docker-compose.yml, внутри сети Compose
+
+  - job_name: prometheus
+    static_configs:
+      - targets: ["localhost:9090"]
