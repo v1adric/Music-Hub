@@ -1,4 +1,4 @@
-FROM python:3.12-slim
+FROM python:3.15-slim
 
 # Логи сразу в stdout (видны в `docker logs`), без .pyc-мусора.
 # Пути для музыки и архива читает app/downloader.py.
